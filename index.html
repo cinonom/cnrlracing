@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APEX F1 // 3D Formula 1 Multiplayer</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top-Left Controls & Environment Bar -->
+    <div id="top-controls" class="glass-panel">
+      <div class="brand-row">
+        <span class="brand-dot"></span>
+        <span class="brand-title">APEX F1</span>
+        <span class="brand-sub" id="net-status">OFFLINE</span>
+      </div>
+      <div class="btn-row">
+        <button id="btn-daynight" class="hud-btn" title="Gece / Gündüz (N)">
+          <span id="daynight-icon">☀️</span>
+          <span id="daynight-label">GÜNDÜZ</span>
+        </button>
+        <button id="btn-camera" class="hud-btn" title="Kamera Açısı (C)">
+          <span>📷</span>
+          <span id="camera-label">TAKİP</span>
+        </button>
+        <button id="btn-reset" class="hud-btn" title="Aracı Sıfırla (R)">
+          <span>↺</span>
+          <span>SIFIRLA</span>
+        </button>
+        <button id="btn-mobile-panel" class="hud-btn" title="Mobil Jiroskop Eşleştir">
+          <span>📱</span>
+          <span id="mobile-badge">MOBİL</span>
+        </button>
+        <button id="btn-settings" class="hud-btn" title="Direksiyon & FFB Ayarları">
+          <span>⚙</span>
+        </button>
+        <button id="btn-lobby" class="hud-btn" title="Çok Oyunculu Lobi">
+          <span>🏁</span>
+          <span>LOBİ</span>
+        </button>
+        <button id="btn-redflag" class="hud-btn redflag-btn" title="Kırmızı Bayrak (F)">
+          <span>🚩</span>
+          <span>RED FLAG</span>
+        </button>
+      </div>
+      <div class="keys-hint">
+        <span class="key-badge">W A S D</span> Sürüş
+        <span class="sep">|</span>
+        <span class="key-badge">E</span> DRS
+        <span class="sep">|</span>
+        <span class="key-badge">F</span> Red Flag
+        <span class="sep">|</span>
+        <span class="key-badge">N</span> Gece/Gündüz
+      </div>
+    </div>
+
+    <!-- Red Flag Banner -->
+    <div id="red-flag-banner" class="red-flag-banner hidden">
+      <div class="rf-title">🚩 RED FLAG // KIRMIZI BAYRAK</div>
+      <div id="rf-reason" class="rf-reason">AĞIR KAZA - YARIŞ DURDURULDU, YENİDEN BAŞLATILIYOR...</div>
+    </div>
+
+    <!-- Top-Right Live Leaderboard -->
+    <div id="leaderboard" class="glass-panel leaderboard hidden">
+      <div class="lb-title">CANLI SIRALAMA <span id="lb-room-code"></span></div>
+      <div id="lb-rows" class="lb-rows"></div>
+    </div>
+
+    <!-- Bottom-Left Mini Track Radar -->
+    <div id="radar-panel" class="glass-panel radar-panel">
+      <canvas id="track-radar" width="170" height="170"></canvas>
+    </div>
+
+    <!-- F1 5-Red-Lights Countdown -->
+    <div id="countdown-overlay" class="countdown-overlay hidden">
+      <div class="lights-gantry">
+        <div class="f1-light"></div>
+        <div class="f1-light"></div>
+        <div class="f1-light"></div>
+        <div class="f1-light"></div>
+        <div class="f1-light"></div>
+      </div>
+      <div id="countdown-text" class="countdown-text">HAZIRLAN...</div>
+    </div>
+
+    <!-- Mobile Pairing Modal -->
+    <div id="mobile-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <span>📱 MOBİL JİROSKOP EŞLEŞTİRME</span>
+          <button class="close-x" id="close-mobile-modal">✕</button>
+        </div>
+        <div class="qr-section">
+          <img id="qr-img" alt="QR Code" class="qr-img" />
+          <div class="pair-info">
+            <div class="pair-lbl">EŞLEŞTİRME KODU</div>
+            <div class="pair-code" id="pc-pair-code">----</div>
+            <div class="pair-url" id="pc-mobile-url">http://localhost:3000/mobile</div>
+            <div class="pair-state" id="pc-pair-state">Telefon bekleniyor...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal (FFB / Sensitivity / Deadzone) -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <span>⚙ DİREKSİYON & FFB AYARLARI</span>
+          <button class="close-x" id="close-settings-modal">✕</button>
+        </div>
+        <div class="settings-list">
+          <div class="set-item">
+            <span>Gamepad / Direksiyon:</span>
+            <strong id="gamepad-status" style="color:#00e5ff">Algılanmadı</strong>
+          </div>
+          <label class="set-slider">
+            <span>FFB Titreşim Şiddeti: <b id="lbl-ffb">80%</b></span>
+            <input type="range" id="rng-ffb" min="0" max="100" value="80" />
+          </label>
+          <label class="set-slider">
+            <span>Direksiyon Hassasiyeti: <b id="lbl-sens">1.0x</b></span>
+            <input type="range" id="rng-sens" min="0.5" max="2.0" step="0.1" value="1.0" />
+          </label>
+          <label class="set-slider">
+            <span>Ölü Bölge (Deadzone): <b id="lbl-dead">6%</b></span>
+            <input type="range" id="rng-dead" min="0" max="25" value="6" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multiplayer Lobby Modal -->
+    <div id="lobby-modal" class="modal-backdrop">
+      <div class="modal-card lobby-card">
+        <div class="modal-header">
+          <span>🏎 APEX F1 // YARIŞ LOBİSİ</span>
+          <button class="close-x" id="close-lobby-modal">✕</button>
+        </div>
+
+        <div id="lobby-setup">
+          <div class="lobby-grid">
+            <label class="field">
+              <span>Sürücü Adı</span>
+              <input id="inp-name" type="text" maxlength="16" value="Pilot 1" />
+            </label>
+            <label class="field">
+              <span>Araç Rengi</span>
+              <input id="inp-color" type="color" value="#dc142c" />
+            </label>
+            <label class="field">
+              <span>Tur Sayısı</span>
+              <input id="inp-laps" type="number" min="1" max="20" value="3" />
+            </label>
+            <label class="field check-field">
+              <input id="inp-ghost" type="checkbox" checked />
+              <span>Ghost Modu (Çarpışmasız)</span>
+            </label>
+            <label class="field check-field">
+              <input id="inp-damage" type="checkbox" checked />
+              <span>Hasar Mekaniği (Kaza / Kırılma)</span>
+            </label>
+          </div>
+
+          <div class="lobby-actions">
+            <button id="btn-solo" class="primary-btn">TEK KİŞİLİK / ANTRENMAN</button>
+            <button id="btn-create-room" class="primary-btn alt">ODA KUR (5 HANELİ KOD)</button>
+          </div>
+
+          <div class="join-row">
+            <input id="inp-room-code" type="text" maxlength="5" placeholder="ODA KODU (ÖRN: F1X9K)" />
+            <button id="btn-join-room" class="hud-btn big-btn">ODAYA KATIL</button>
+          </div>
+          <div id="lobby-error" class="lobby-error"></div>
+        </div>
+
+        <div id="lobby-waiting" class="hidden">
+          <div class="waiting-top">
+            <div>ODA KODU: <strong id="wait-room-code" class="room-code-big">-----</strong></div>
+            <div>TUR: <strong id="wait-laps">3</strong></div>
+            <label class="check-field" id="host-ghost-wrap">
+              <input id="wait-ghost" type="checkbox" />
+              <span>Ghost</span>
+            </label>
+            <label class="check-field" id="host-damage-wrap">
+              <input id="wait-damage" type="checkbox" />
+              <span>Hasar</span>
+            </label>
+          </div>
+          <div id="wait-players" class="wait-players"></div>
+          <div class="lobby-actions">
+            <button id="btn-start-race" class="primary-btn">YARIŞI BAŞLAT (5 IŞIK)</button>
+            <button id="btn-leave-room" class="hud-btn big-btn">ODADAN AYRIL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Right Futuristic F1 HUD -->
+    <div id="f1-hud" class="hud-container">
+      <div class="hud-header">
+        <div class="surface-badge" id="hud-surface">ASPHALT</div>
+        <div class="drs-badge" id="hud-drs">DRS</div>
+        <div class="lap-badge">TUR <span id="hud-lap">1</span></div>
+      </div>
+
+      <!-- RPM LED Strip -->
+      <div class="rpm-bar" id="hud-rpm-bar">
+        <div class="rpm-led"></div><div class="rpm-led"></div><div class="rpm-led"></div>
+        <div class="rpm-led"></div><div class="rpm-led"></div><div class="rpm-led"></div>
+        <div class="rpm-led"></div><div class="rpm-led"></div><div class="rpm-led"></div>
+        <div class="rpm-led"></div><div class="rpm-led"></div><div class="rpm-led"></div>
+        <div class="rpm-led"></div><div class="rpm-led"></div><div class="rpm-led"></div>
+      </div>
+
+      <!-- Main Speed & Gear Cluster -->
+      <div class="telemetry-main">
+        <div class="gear-box">
+          <div class="gear-label">OTO VİTES</div>
+          <div class="gear-value" id="hud-gear">N</div>
+        </div>
+        <div class="speed-box">
+          <div class="speed-value" id="hud-speed">0</div>
+          <div class="speed-unit">KM/H</div>
+        </div>
+      </div>
+
+      <!-- Throttle / Brake Bars -->
+      <div class="pedal-bars">
+        <div class="pedal-row">
+          <span class="pedal-lbl">THR</span>
+          <div class="pedal-track"><div class="pedal-fill throttle" id="hud-throttle"></div></div>
+        </div>
+        <div class="pedal-row">
+          <span class="pedal-lbl">BRK</span>
+          <div class="pedal-track"><div class="pedal-fill brake" id="hud-brake"></div></div>
+        </div>
+        <div class="pedal-row" id="hud-damage-row">
+          <span class="pedal-lbl">DMG</span>
+          <div class="pedal-track"><div class="pedal-fill damage" id="hud-damage"></div></div>
+        </div>
+      </div>
+
+      <!-- Lap Timers -->
+      <div class="timers-grid">
+        <div class="timer-cell">
+          <span class="timer-lbl">TUR SÜRESİ</span>
+          <span class="timer-val" id="hud-laptime">00:00.000</span>
+        </div>
+        <div class="timer-cell">
+          <span class="timer-lbl">EN İYİ TUR</span>
+          <span class="timer-val best" id="hud-bestlap">--:--.---</span>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

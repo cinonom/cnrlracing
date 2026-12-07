@@ -1,0 +1,22 @@
+{
+  "name": "f1-racing-3d",
+  "version": "1.0.0",
+  "description": "3D Formula 1 Racing Game with Three.js and Cannon-es",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "server": "node server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "selfsigned": "^5.5.0",
+    "three": "^0.170.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
